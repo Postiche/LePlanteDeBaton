@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Carte DPE Marne-la-Vallée</title>
-<meta name="claude:search" content="Carte interactive façon Google Maps des DPE tertiaires récents (bureaux, entrepôts, locaux d'activité) à Marne-la-Vallée. La couleur des repères indique l'ancienneté du DPE, les plus récents en rouge ; un clic ouvre la fiche avec surface, propriétaire et annonces BODACC. Recherche, filtres et liste des sites à côté de la carte.">
+<meta name="claude:search" content="Carte interactive façon Google Maps des DPE tertiaires récents (bureaux, entrepôts, locaux d'activité) à Marne-la-Vallée. La couleur des repères indique l'ancienneté du DPE, les plus récents en rouge ; un clic ouvre la fiche avec surface, propriétaire et indices publics de commercialisation (BODACC, Sirene, DVF, Sitadel). Recherche, filtres et liste des sites à côté de la carte.">
 <meta name="acces" content="code"><meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -23,8 +23,9 @@ h1{margin:0;font-size:22px;line-height:1.15}
 #info{margin:0;font-size:14px;color:var(--mut)}
 #q,select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--soft);padding:0 12px;font-size:16px}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#pr{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+#pr,#pj{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 #pr[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+#pj{box-shadow:inset 0 0 0 2px #7b2fbe;font-size:15px}#pj[aria-pressed=true]{background:#7b2fbe;color:#fff}
 #list{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
 #list button{width:100%;display:grid;grid-template-columns:16px 1fr auto;gap:2px 12px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px;align-items:start}
 #list button:hover{background:var(--soft)}#list button[aria-current=true]{background:var(--soft);box-shadow:inset 0 0 0 2px var(--acc)}
@@ -47,6 +48,7 @@ h1{margin:0;font-size:22px;line-height:1.15}
 .m span{position:absolute;left:11px;top:11px;width:10px;height:10px;border-radius:50%;background:#fff}
 .m.a0{width:42px;height:54px;margin:-54px 0 0 -21px;z-index:4}.m.a0::before{width:37px;height:37px;border-width:3px}.m.a0 span{left:14px;top:14px;width:13px;height:13px}
 .m.p::after{content:"★";position:absolute;right:-7px;top:-7px;width:19px;height:19px;border-radius:50%;background:#1b1f24;color:#ffd54a;font-size:12px;line-height:18px}
+.m.j::before{box-shadow:0 0 0 4px #7b2fbe}
 .m.s{z-index:9}.m.s::before{border-color:#1a5fd0;box-shadow:0 0 0 3px #1a5fd0}
 .z{position:absolute;right:12px;top:12px;display:grid;border-radius:8px;overflow:hidden;box-shadow:0 1px 5px #0005;z-index:20}
 .z button{width:44px;height:44px;border:0;border-bottom:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1}
@@ -57,6 +59,8 @@ h1{margin:0;font-size:22px;line-height:1.15}
 #card h2{margin:0 44px 2px 0;font-size:19px;line-height:1.2}#card p{margin:0}
 #card .x{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;font-size:24px}
 #card dl{display:grid;grid-template-columns:104px 1fr;gap:6px 10px;margin:12px 0;font-size:15px}#card dt{color:var(--mut)}#card dd{margin:0;overflow-wrap:anywhere}
+.pot{display:inline-block;border-radius:6px;padding:2px 9px;font-size:14px;font-weight:600;background:var(--soft)}.pFort{background:#7b2fbe;color:#fff}.pMoyen{background:light-dark(#eadcf6,#46305c)}
+#card h3{margin:14px 0 6px;font-size:16px}#card ul{list-style:none;margin:0 0 8px;padding:0;font-size:15px}#card ul li{padding:7px 0;border-top:1px solid var(--line)}#card ul small{display:block;color:var(--mut);font-size:13px}#card .av{font-size:13px;color:var(--mut);margin-bottom:12px}
 .l{display:flex;flex-wrap:wrap;gap:8px}.l a{display:grid;place-items:center;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--acc);color:var(--acc);text-decoration:none;font-weight:600;font-size:15px}.l a:first-child{background:var(--acc);color:var(--on)}
 @media(max-width:760px){body{display:flex;flex-direction:column;overflow:auto;height:auto}#map{order:-1;flex:none;height:62vh;height:62dvh;min-height:380px}aside{height:auto;border:0}#list{overflow:visible}}
 </style></head><body>
@@ -67,8 +71,10 @@ h1{margin:0;font-size:22px;line-height:1.15}
 <div id="leg" role="group" aria-label="Ancienneté du DPE"></div>
 <div class="f"><select id="ft" aria-label="Type de local"><option value="">Tous les types</option><option value="ctivité">Entrepôt / activité</option><option value="ureaux">Bureaux</option></select>
 <select id="fs" aria-label="Surface minimale"><option value="0">Toutes surfaces</option><option value="500">500 m² et plus</option><option value="1000">1 000 m² et plus</option><option value="5000">5 000 m² et plus</option></select>
-<select id="fo" aria-label="Trier la liste"><option value="n">Plus récents</option><option value="a">Plus anciens</option><option value="s">Plus grands</option></select>
-<button id="pr" type="button" aria-pressed="false">★ Prioritaires</button></div>
+<select id="fp" aria-label="Potentiel de commercialisation"><option value="">Tout potentiel</option><option>Fort</option><option>Moyen</option><option>Faible</option></select>
+<select id="fo" aria-label="Trier la liste"><option value="n">Plus récents</option><option value="a">Plus anciens</option><option value="s">Plus grands</option><option value="p">Plus fort potentiel</option></select>
+<button id="pr" type="button" aria-pressed="false">★ Prioritaires</button>
+<button id="pj" type="button" aria-pressed="false">Procédure collective</button></div>
 </header><ul id="list"></ul></aside>
 <main id="map" tabindex="0" aria-label="Carte des sites, déplaçable à la souris ou avec les flèches"><div class="fond"></div><div class="pts"></div>
 <div class="z"><button id="zi" type="button" aria-label="Zoomer">+</button><button id="zo" type="button" aria-label="Dézoomer">−</button><button id="za" type="button" aria-label="Voir tous les sites">Tout</button></div>
@@ -99,7 +105,7 @@ function zoom(d,px=map.clientWidth/2,py=map.clientHeight/2){const a=2**(v.z-15),
 function fit(){if(!shown.length)return;const X=shown.map(s=>s.x),Y=shown.map(s=>s.y),a=Math.min(...X),b=Math.max(...X),c=Math.min(...Y),d=Math.max(...Y);v.x=(a+b)/2;v.y=(c+d)/2-0;v.z=Math.min(16,15+Math.log2(Math.min((map.clientWidth-90)/(b-a||1),(map.clientHeight-130)/(d-c||1))));draw()}
 const AGE=['Moins de 1 mois','1 à 2 mois','2 à 3 mois','Plus de 3 mois'];
 const age=d=>{const[y,m,j]=d.split('-').map(Number),n=new Date;for(let k=1;k<4;k++)if(new Date(y,m-1,j)>=new Date(n.getFullYear(),n.getMonth()-k,n.getDate()))return k-1;return 3};
-let fa=null;
+let fa=null;const SRC={BODACC:'BODACC, annonces légales',Sirene:'Sirene, établissements',DVF:'DVF, ventes immobilières',Sitadel:'Sitadel, permis de construire',ADEME:'ADEME, base des DPE'};
 function pick(s,move){
   if(sel){sel.el.classList.remove('s');sel.li?.setAttribute('aria-current','false')}
   sel=s;const c=$('card');if(!s){c.hidden=true;return}
@@ -108,23 +114,23 @@ function pick(s,move){
   const row=(a,b)=>b?`<dt>${a}</dt><dd>${esc(b)}</dd>`:'';
   c.innerHTML=`<button class="x" type="button" aria-label="Fermer la fiche">×</button><h2>${esc(s.adresse)}</h2><p>${esc(s.commune)}</p><dl>`+
    row('Dernier DPE',`${df(s.date)} (${AGE[s.age].toLowerCase()})`)+row('Surface',nf(s.surface)+' m²')+row('Étiquette',`${s.dpe} (${s.nb} DPE)`)+row('Type',s.type)+row('Propriétaire',s.proprietaire||'Non trouvé')+(s.proprietaire?row('Fiabilité',s.fiabilite):'')+row('Remarques',s.remarque)+row('Position',s.approx?'Approximative, au niveau de la rue':'')+
-   `</dl><div class="l"><a href="https://www.google.com/maps/search/?api=1&query=${g}" target="_blank" rel="noopener">Google Maps</a><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${s.lat},${s.lon}" target="_blank" rel="noopener">Street View</a></div>`;
+   '</dl>'+(s.indices?.length?`<h3>Commercialisation future <span class="pot p${esc(s.potentiel)}">Potentiel ${esc(String(s.potentiel).toLowerCase())}</span></h3><ul>${s.indices.map(i=>`<li>${esc(i.t)}<small>${esc(SRC[i.b]||i.b)}${i.d?' · '+df(i.d):''}</small></li>`).join('')}</ul><p class="av">Indices tirés de bases publiques, à confirmer sur place. Ils ne prouvent pas une mise sur le marché.</p>`:'')+`<div class="l"><a href="https://www.google.com/maps/search/?api=1&query=${g}" target="_blank" rel="noopener">Google Maps</a><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${s.lat},${s.lon}" target="_blank" rel="noopener">Street View</a></div>`;
   c.hidden=false;c.scrollTop=0;c.querySelector('.x').onclick=()=>pick(null);
   if(move){v.z=Math.max(v.z,15);v.x=s.x;v.y=s.y+(map.clientHeight*.2)/2**(v.z-15);draw();if(matchMedia('(max-width:760px)').matches)map.scrollIntoView({block:'start'})}
 }
 function filter(){
-  const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),q=norm($('q').value.trim()),t=$('ft').value,m=+$('fs').value,p=$('pr').getAttribute('aria-pressed')==='true';
-  shown=sites.filter(s=>(!q||norm(s.adresse+' '+s.commune+' '+s.proprietaire+' '+s.remarque).includes(q))&&(fa===null||s.age===fa)&&(!t||s.type.includes(t))&&s.surface>=m&&(!p||s.prioritaire));
-  const o=$('fo').value;shown.sort((a,b)=>o==='s'?b.surface-a.surface:(o==='a'?1:-1)*a.date.localeCompare(b.date)||b.surface-a.surface);
+  const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),q=norm($('q').value.trim()),t=$('ft').value,m=+$('fs').value,p=$('pr').getAttribute('aria-pressed')==='true',pj=$('pj').getAttribute('aria-pressed')==='true',fp=$('fp').value;
+  shown=sites.filter(s=>(!q||norm(s.adresse+' '+s.commune+' '+s.proprietaire+' '+s.remarque+' '+(s.indices||[]).map(i=>i.t).join(' ')).includes(q))&&(fa===null||s.age===fa)&&(!t||s.type.includes(t))&&s.surface>=m&&(!p||s.prioritaire)&&(!pj||s.procedure)&&(!fp||s.potentiel===fp));
+  const o=$('fo').value;shown.sort((a,b)=>o==='p'?(b.score||0)-(a.score||0)||b.surface-a.surface:o==='s'?b.surface-a.surface:(o==='a'?1:-1)*a.date.localeCompare(b.date)||b.surface-a.surface);
   pts.replaceChildren(...[...shown].sort((a,b)=>b.lat-a.lat).map(s=>s.el));
   $('list').replaceChildren(...shown.map(s=>s.row));
   if(!shown.length)$('list').innerHTML='<li id="vide">Aucun site ne correspond à ces filtres.</li>';
   if(sel&&!shown.includes(sel))pick(null);
   $('info').textContent=`${shown.length} site${shown.length>1?'s':''} sur ${sites.length} · base ADEME du ${df(maj)}`;
-  self.claude?.hot?.snapshot?.(()=>({q:$('q').value,a:fa,o,t,m:$('fs').value,p}));draw();
+  self.claude?.hot?.snapshot?.(()=>({q:$('q').value,a:fa,o,t,m:$('fs').value,p,pj,fp}));draw();
 }
-for(const i of['q','fo','ft','fs'])$(i).addEventListener('input',()=>{filter();if(i==='ft'||i==='fs')fit()});
-$('pr').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');filter();fit()};
+for(const i of['q','fo','ft','fs','fp'])$(i).addEventListener('input',()=>{filter();if(/f[tsp]/.test(i))fit()});
+$('pj').onclick=$('pr').onclick=e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');filter();fit()};
 $('zi').onclick=()=>zoom(1);$('zo').onclick=()=>zoom(-1);$('za').onclick=fit;
 // Déplacement, molette, pincement
 const P=new Map;let moved=0;
@@ -137,15 +143,15 @@ map.addEventListener('wheel',e=>{if(e.target.closest('#card'))return;e.preventDe
 map.addEventListener('dblclick',e=>{if(e.target.closest('#card,.z,.m'))return;const r=map.getBoundingClientRect();zoom(1,e.clientX-r.left,e.clientY-r.top)});
 map.addEventListener('keydown',e=>{if(e.key==='Escape')return pick(null);if(e.target!==map)return;const k=80/2**(v.z-15),a={ArrowLeft:[-k,0],ArrowRight:[k,0],ArrowUp:[0,-k],ArrowDown:[0,k]}[e.key];if(a){v.x+=a[0];v.y+=a[1];draw();e.preventDefault()}else if(e.key==='+')zoom(1);else if(e.key==='-')zoom(-1)});
 const ro=new ResizeObserver(draw);ro.observe(map);
-addEventListener('claude:export',e=>e.detail.setRows('#list',sites.map(s=>({Adresse:s.adresse,Commune:s.commune,'Surface (m²)':s.surface,DPE:s.dpe,'Dernier DPE':df(s.date),'Propriétaire':s.proprietaire,'Fiabilité':s.fiabilite,Remarques:s.remarque,Type:s.type}))));
+addEventListener('claude:export',e=>e.detail.setRows('#list',sites.map(s=>({Adresse:s.adresse,Commune:s.commune,'Surface (m²)':s.surface,DPE:s.dpe,'Dernier DPE':df(s.date),'Propriétaire':s.proprietaire,'Fiabilité':s.fiabilite,Remarques:s.remarque,'Potentiel':s.potentiel,'Indices':(s.indices||[]).map(i=>`${i.b}${i.d?' '+df(i.d):''} : ${i.t}`).join(' ; '),Type:s.type}))));
 function start(j){
   maj=j.base_ademe;sites=j.sites;
   for(const s of sites){[s.x,s.y]=proj(+s.lat,+s.lon);s.age=age(s.date);
-    s.el=document.createElement('button');s.el.type='button';s.el.className=`m a${s.age}${s.prioritaire?' p':''}`;s.el.title=`${s.adresse}, ${s.commune}`;s.el.setAttribute('aria-label',`${s.adresse}, ${s.commune}, DPE du ${df(s.date)}`);s.el.innerHTML='<span></span>';s.el.onclick=()=>{if(moved<6)pick(s)};
-    s.row=document.createElement('li');s.row.innerHTML=`<button type="button" aria-current="false"><span class="e a${s.age}"></span><b>${s.prioritaire?'★ ':''}${esc(s.adresse)}</b><span class="n">${nf(s.surface)} m²</span><small>${esc(s.commune)} · DPE du ${df(s.date)}<br>${esc(s.proprietaire||'Propriétaire non trouvé')}</small></button>`;s.li=s.row.firstChild;s.li.onclick=()=>pick(s,true)}
+    s.el=document.createElement('button');s.el.type='button';s.el.className=`m a${s.age}${s.prioritaire?' p':''}${s.procedure?' j':''}`;s.el.title=`${s.adresse}, ${s.commune}`;s.el.setAttribute('aria-label',`${s.adresse}, ${s.commune}, DPE du ${df(s.date)}`);s.el.innerHTML='<span></span>';s.el.onclick=()=>{if(moved<6)pick(s)};
+    s.row=document.createElement('li');s.row.innerHTML=`<button type="button" aria-current="false"><span class="e a${s.age}"></span><b>${s.prioritaire?'★ ':''}${esc(s.adresse)}</b><span class="n">${nf(s.surface)} m²</span><small>${esc(s.commune)} · DPE du ${df(s.date)}<br>${esc(s.proprietaire||(s.origine==='DPE et procédure'?s.indices[0].t:'Propriétaire non trouvé'))}${s.potentiel==='Fort'?' · <span class="pot pFort">Fort</span>':''}</small></button>`;s.li=s.row.firstChild;s.li.onclick=()=>pick(s,true)}
   AGE.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.className='a'+i;b.setAttribute('aria-pressed','false');b.innerHTML=`<i></i>${n}<span>${sites.filter(s=>s.age===i).length}</span>`;b.onclick=()=>{fa=fa===i?null:i;press();filter();fit()};$('leg').append(b)});
   const press=()=>[...$('leg').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===fa));
-  const go=o=>{if(o?.q!=null){$('q').value=o.q;fa=o.a??null;$('fo').value=o.o;$('ft').value=o.t;$('fs').value=o.m;$('pr').setAttribute('aria-pressed',!!o.p);press()}filter();fit()};
+  const go=o=>{if(o?.q!=null){$('q').value=o.q;fa=o.a??null;$('fo').value=o.o;$('ft').value=o.t;$('fs').value=o.m;$('pr').setAttribute('aria-pressed',!!o.p);$('pj').setAttribute('aria-pressed',!!o.pj);$('fp').value=o.fp||'';press()}filter();fit()};
   const h=self.claude?.hot;h?.ready?h.ready(go):go(h?.data);
 }
 const err=()=>{$('info').textContent='Les sites n\'ont pas pu être chargés. Rechargez la page.'};
