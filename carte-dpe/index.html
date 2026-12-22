@@ -79,7 +79,7 @@ h1{margin:0;font-size:22px;line-height:1.15}
 <main id="map" tabindex="0" aria-label="Carte des sites, déplaçable à la souris ou avec les flèches"><div class="fond"></div><div class="pts"></div>
 <div class="z"><button id="zi" type="button" aria-label="Zoomer">+</button><button id="zo" type="button" aria-label="Dézoomer">−</button><button id="za" type="button" aria-label="Voir tous les sites">Tout</button></div>
 <p id="src">Fond : © IGN, Plan IGN</p><section id="card" hidden aria-live="polite"></section></main>
-<div id="lock" hidden><form><h2>Carte DPE Marne-la-Vallée</h2><p id="lm">Entrez le code d'accès. Il sera mémorisé sur ce navigateur.</p><input id="code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Code d'accès"><button>Ouvrir la carte</button></form></div>
+<div id="lock" hidden><form><h2>Carte DPE Marne-la-Vallée</h2><p id="lm">Entrez le mot de passe. Il sera mémorisé sur ce navigateur.</p><input id="code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Mot de passe"><button>Ouvrir la carte</button></form></div>
 <script>
 {
 const $=i=>document.getElementById(i),map=$('map'),fond=map.querySelector('.fond'),pts=map.querySelector('.pts');
@@ -164,7 +164,7 @@ if(document.querySelector('meta[name=acces]')){
     start(JSON.parse(new TextDecoder().decode(b)));return true};
   let mem='';try{mem=localStorage.getItem(K)||''}catch{}
   const demande=()=>{$('lock').hidden=false;$('code').focus()};
-  $('lock').querySelector('form').onsubmit=async e=>{e.preventDefault();const c=$('code').value.trim().toLowerCase();$('lm').textContent='Ouverture…';try{if(await ouvrir(c)){try{localStorage.setItem(K,c)}catch{}$('lock').hidden=true}else $('lm').textContent='Ce code n\'est pas le bon. Vérifiez-le et réessayez.'}catch{$('lm').textContent='Les données n\'ont pas pu être chargées. Réessayez.'}};
+  $('lock').querySelector('form').onsubmit=async e=>{e.preventDefault();const c=$('code').value.trim();$('lm').textContent='Ouverture…';try{if(await ouvrir(c)){try{localStorage.setItem(K,c)}catch{}$('lock').hidden=true}else $('lm').textContent='Ce mot de passe n\'est pas le bon. Vérifiez les majuscules et réessayez.'}catch{$('lm').textContent='Les données n\'ont pas pu être chargées. Réessayez.'}};
   mem?ouvrir(mem).then(ok=>ok||demande()).catch(err):demande();
 }else fetch('sites.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(start).catch(err);
 }
